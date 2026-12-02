@@ -1,0 +1,318 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+/* Import this file ONCE at the app root (e.g. src/index.js: import "./theme.css")
+   so .container / .login-card / .driver-dashboard style every route that uses them. */
+
+:root {
+  --bg: #0a0e14;
+  --panel: #10161f;
+  --panel-alt: #141b28;
+  --border: #212a3d;
+
+  --text: #e8ecf4;
+  --text-dim: #9aa4b8;
+  --text-faint: #6b7690;
+
+  --safe: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --cyan: #38bdf8;
+
+  --font-display: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+@keyframes alert-pulse {
+  0%, 100% { box-shadow: 0 0 22px -6px currentColor; }
+  50% { box-shadow: 0 0 34px 0 currentColor; }
+}
+
+@keyframes row-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* =====================================================================
+   Login / signup shell — used by DriverLogin, DriverSignup,
+   AuthorityLogin, AuthoritySignup (.container > .login-card)
+   ===================================================================== */
+.container {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(52, 211, 153, 0.06), transparent 45%),
+    var(--bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px 36px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  text-align: center;
+}
+
+.login-card h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 24px;
+  color: var(--text);
+}
+
+/* Collapse the <br/><br/> spacers already in the markup —
+   the fields below carry their own margin instead. */
+.login-card br { display: none; }
+
+.login-card input {
+  width: 100%;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 13px 15px;
+  font-size: 14.5px;
+  margin-bottom: 14px;
+  outline: none;
+  font-family: var(--font-body);
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-card input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+.login-card input::placeholder { color: var(--text-faint); }
+
+/* Primary submit button (Sign Up / Login) */
+.login-card button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: var(--cyan);
+  color: #04121c;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  margin-bottom: 6px;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.login-card button:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* A button that is followed by inputs is a nav link ("Sign Up" / back to
+   login), not the form submit — style it as a quiet secondary action.
+   (Falls back to the primary look on browsers without :has().) */
+.login-card button:has(~ input) {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  box-shadow: none;
+  margin-bottom: 18px;
+}
+
+.login-card button:has(~ input):hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+  filter: none;
+  transform: none;
+}
+
+/* =====================================================================
+   Driver dashboard grid (.driver-dashboard)
+   Order in the JSX: h1, button(start), button(stop),
+   h2(status), h2(ear), h2(total alerts), table, button(logout)
+   ===================================================================== */
+.driver-dashboard {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 90px;
+  background:
+    radial-gradient(circle at 12% -8%, rgba(56, 189, 248, 0.06), transparent 40%),
+    var(--bg);
+  animation: rise-in 0.4s ease both;
+}
+
+.driver-dashboard > h1 {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+  margin: 0 0 6px;
+}
+
+.driver-dashboard > button {
+  grid-column: span 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.driver-dashboard > button:nth-of-type(1) { background: var(--safe); color: #04120c; }
+.driver-dashboard > button:nth-of-type(1):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -8px rgba(52, 211, 153, 0.5);
+}
+
+.driver-dashboard > button:nth-of-type(2) { background: var(--danger); color: #2a0a0a; }
+.driver-dashboard > button:nth-of-type(2):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -8px rgba(248, 113, 113, 0.5);
+}
+
+/* Logout — the 3rd and final button, full width row, quiet style */
+.driver-dashboard > button:nth-of-type(3) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  box-shadow: none;
+  margin-top: 14px;
+  padding: 9px 22px;
+}
+.driver-dashboard > button:nth-of-type(3):hover {
+  border-color: var(--text-dim);
+  color: var(--text);
+  transform: none;
+}
+
+.driver-dashboard > h2 {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0;
+}
+
+/* Status heading glows in its own color via data-status */
+.driver-dashboard > h2[data-status] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.driver-dashboard > h2[data-status="DROWSY"] {
+  color: var(--danger);
+  box-shadow: 0 0 22px -6px currentColor;
+  animation: alert-pulse 0.9s ease-in-out infinite;
+}
+.driver-dashboard > h2[data-status="EYES CLOSED"] {
+  color: var(--warn);
+  box-shadow: 0 0 22px -6px currentColor;
+}
+.driver-dashboard > h2[data-status="SAFE"] {
+  color: var(--safe);
+  box-shadow: 0 0 22px -6px currentColor;
+}
+
+.driver-dashboard table {
+  grid-column: 1 / -1;
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.driver-dashboard th {
+  text-align: left;
+  background: var(--panel-alt);
+  color: var(--text-dim);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.driver-dashboard td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.driver-dashboard tbody tr { animation: row-in 0.35s ease both; }
+.driver-dashboard tbody tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+.driver-dashboard td[data-status] {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.driver-dashboard td[data-status="DROWSY"] { color: var(--danger); }
+.driver-dashboard td[data-status="EYES CLOSED"] { color: var(--warn); }
+.driver-dashboard td[data-status="SAFE"] { color: var(--safe); }
+
+@media (max-width: 560px) {
+  .driver-dashboard { grid-template-columns: 1fr; }
+  .driver-dashboard > button:nth-of-type(1),
+  .driver-dashboard > button:nth-of-type(2) { grid-column: 1 / -1; }
+}

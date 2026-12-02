@@ -1,0 +1,271 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+
+:root {
+  --bg-1: #0a0e14;
+  --bg-2: #0d1220;
+  --panel: #10161f;
+  --border: #212a3d;
+  --text: #eef1f7;
+  --text-dim: #97a2b8;
+  --safe: #34d399;
+  --cyan: #38bdf8;
+  --indigo: #818cf8;
+  --font-display: "Space Grotesk", "IBM Plex Sans", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-container, .home-container * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ============ Stage ============ */
+.home-container {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 24px;
+  font-family: var(--font-body);
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg-1) 100%);
+}
+
+/* Two soft color blobs drifting slowly — subtle, not a road or a grid */
+.home-container::before,
+.home-container::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 46vw;
+  height: 46vw;
+  max-width: 560px;
+  max-height: 560px;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.28;
+}
+
+.home-container::before {
+  top: -12%;
+  left: -8%;
+  background: var(--cyan);
+  animation: blob-drift-a 16s ease-in-out infinite;
+}
+
+.home-container::after {
+  bottom: -14%;
+  right: -8%;
+  background: var(--indigo);
+  animation: blob-drift-b 18s ease-in-out infinite;
+}
+
+@keyframes blob-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(4%, 5%) scale(1.08); }
+}
+
+@keyframes blob-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-4%, -5%) scale(1.08); }
+}
+
+/* ============ Floating info cards ============ */
+.float-card {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: rgba(16, 22, 31, 0.65);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.6);
+  animation: card-in 0.6s ease both, card-float 6s ease-in-out infinite;
+}
+
+.float-card span {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.02em;
+}
+
+.float-card strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes card-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-card-1 {
+  top: 14%;
+  left: 8%;
+  animation-delay: 0.05s, 0s;
+}
+.float-card-1 strong { color: var(--safe); }
+
+.float-card-2 {
+  top: 20%;
+  right: 7%;
+  animation-delay: 0.15s, 0.8s;
+}
+.float-card-2 strong { color: var(--cyan); }
+
+.float-card-3 {
+  bottom: 12%;
+  left: 10%;
+  animation-delay: 0.25s, 1.6s;
+}
+.float-card-3 strong { color: var(--indigo); }
+
+@media (max-width: 860px) {
+  .float-card { display: none; }
+}
+
+/* ============ Hero card ============ */
+.overlay {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  background: rgba(16, 22, 31, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 44px 38px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 70px -25px rgba(0, 0, 0, 0.65);
+  animation: rise-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ Logo — clean lettermark, no emoji ============ */
+.logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #04121c;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cyan), var(--indigo));
+  box-shadow: 0 10px 26px -8px rgba(56, 189, 248, 0.55);
+  animation: fade-in 0.5s ease 0.1s both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ Title / copy ============ */
+.overlay h1 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  margin: 0 0 12px;
+  color: var(--text);
+  animation: fade-in 0.5s ease 0.16s both;
+}
+
+.overlay p {
+  font-size: 14.5px;
+  color: var(--text-dim);
+  margin: 0 0 30px;
+  line-height: 1.55;
+  animation: fade-in 0.5s ease 0.22s both;
+}
+
+/* ============ Buttons ============ */
+.buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fade-in 0.5s ease 0.28s both;
+}
+
+.buttons button {
+  position: relative;
+  flex: 1 1 160px;
+  overflow: hidden;
+  border: none;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.buttons button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+
+.buttons button:hover::after { left: 130%; }
+
+.buttons button:first-of-type {
+  background: var(--safe);
+  color: #04120c;
+  box-shadow: 0 10px 24px -8px rgba(52, 211, 153, 0.5);
+}
+.buttons button:first-of-type:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 16px 30px -8px rgba(52, 211, 153, 0.6);
+}
+
+.buttons button:last-of-type {
+  background: rgba(129, 140, 248, 0.08);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+  color: var(--indigo);
+}
+.buttons button:last-of-type:hover {
+  transform: translateY(-2px);
+  background: rgba(129, 140, 248, 0.16);
+  box-shadow: 0 16px 30px -10px rgba(129, 140, 248, 0.4);
+}
+
+.buttons button:active { transform: translateY(0) scale(0.97); }
+
+@media (max-width: 480px) {
+  .overlay { padding: 36px 26px; }
+  .buttons { flex-direction: column; }
+}
