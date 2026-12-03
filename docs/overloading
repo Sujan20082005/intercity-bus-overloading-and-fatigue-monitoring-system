@@ -1,0 +1,163 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <HX711.h>
+#include <LiquidCrystal_I2C.h>
+
+// ---------------- PIN DEFINITIONS ----------------
+
+#define HX711_DOUT 19
+#define HX711_SCK  18
+
+#define LCD_SDA 21
+#define LCD_SCL 22
+
+#define BUZZER_PIN 23
+
+// ---------------- SETTINGS ----------------
+
+#define LCD_ADDRESS 0x27
+
+#define MAX_WEIGHT 50.0
+
+// This is only a starting value.
+// You MUST calibrate it using a known weight.
+float CALIBRATION_FACTOR = 1000.0;
+
+// ---------------- OBJECTS ----------------
+
+HX711 scale;
+
+LiquidCrystal_I2C lcd(LCD_ADDRESS, 16, 2);
+
+// ---------------- SETUP ----------------
+
+void setup()
+{
+    Serial.begin(115200);
+
+    pinMode(BUZZER_PIN, OUTPUT);
+    digitalWrite(BUZZER_PIN, LOW);
+
+    // Initialize I2C
+    Wire.begin(LCD_SDA, LCD_SCL);
+
+    // Initialize LCD
+    lcd.init();
+    lcd.backlight();
+    lcd.clear();
+
+    lcd.setCursor(0, 0);
+    lcd.print("SMART BUS SYSTEM");
+
+    lcd.setCursor(0, 1);
+    lcd.print("Initializing...");
+
+    delay(2000);
+
+    // Initialize HX711
+    scale.begin(HX711_DOUT, HX711_SCK);
+
+    lcd.clear();
+
+    if (!scale.is_ready())
+    {
+        lcd.setCursor(0, 0);
+        lcd.print("HX711 ERROR");
+
+        lcd.setCursor(0, 1);
+        lcd.print("Check Wiring");
+
+        Serial.println("HX711 not detected!");
+
+        while (true)
+        {
+            delay(500);
+        }
+    }
+
+    lcd.setCursor(0, 0);
+    lcd.print("Remove Weight");
+
+    lcd.setCursor(0, 1);
+    lcd.print("Taring...");
+
+    delay(3000);
+
+    // Set calibration factor
+    scale.set_scale(CALIBRATION_FACTOR);
+
+    // Reset weight to zero
+    scale.tare(15);
+
+    lcd.clear();
+
+    lcd.setCursor(0, 0);
+    lcd.print("SYSTEM READY");
+
+    delay(1500);
+
+    lcd.clear();
+
+    Serial.println("System Ready!");
+}
+
+// ---------------- MAIN LOOP ----------------
+
+void loop()
+{
+    if (!scale.is_ready())
+    {
+        lcd.setCursor(0, 0);
+        lcd.print("HX711 ERROR     ");
+
+        lcd.setCursor(0, 1);
+        lcd.print("Check Sensor    ");
+
+        digitalWrite(BUZZER_PIN, LOW);
+
+        delay(500);
+        return;
+    }
+
+    // Read average weight
+    float weight = scale.get_units(5);
+
+    // Ignore tiny fluctuations
+    if (abs(weight) < 0.05)
+    {
+        weight = 0.0;
+    }
+
+    // Overload detection
+    bool overload = (weight >= MAX_WEIGHT);
+
+    // Display weight
+    lcd.setCursor(0, 0);
+    lcd.print("Weight: ");
+
+    lcd.print(weight, 2);
+    lcd.print(" kg   ");
+
+    // Display status
+    lcd.setCursor(0, 1);
+
+    if (overload)
+    {
+        lcd.print("OVERLOAD!       ");
+        digitalWrite(BUZZER_PIN, HIGH);
+    }
+    else
+    {
+        lcd.print("Status: NORMAL  ");
+        digitalWrite(BUZZER_PIN, LOW);
+    }
+
+    // Serial Monitor
+    Serial.print("Weight: ");
+    Serial.print(weight, 2);
+    Serial.print(" kg | Status: ");
+
+    Serial.println(overload ? "OVERLOAD" : "NORMAL");
+
+    delay(300);
+}
